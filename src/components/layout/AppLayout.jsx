@@ -6,8 +6,13 @@ import TopBar from './TopBar';
 import ConfirmDialog from '../common/ConfirmDialog';
 import { useAuth } from '../../contexts/AuthContext';
 import { useData } from '../../contexts/DataContext';
-import { syncMissingProductImages } from '../../services/catalogImportService';
+import {
+  syncMissingProductImages,
+  syncNewCatalogProducts,
+} from '../../services/catalogImportService';
 import { needsProductImageSync } from '../../utils/productImages';
+
+const CATALOG_SYNC_VERSION = '379';
 
 export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -20,10 +25,48 @@ export default function AppLayout() {
   });
   const [logoutModalOpen, setLogoutModalOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
-  const { logout, isManagerOrAdmin } = useAuth();
-  const { products, catalogLoaded, upsertProductLocal } = useData();
+  const { user, logout, isManagerOrAdmin } = useAuth();
+  const { products, categories, catalogLoaded, upsertProductLocal, refreshCatalog } = useData();
   const syncedImagesRef = useRef(false);
+  const syncedCatalogRef = useRef(false);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!isManagerOrAdmin || !catalogLoaded || syncedCatalogRef.current) {
+      return;
+    }
+    let alreadySynced = false;
+    try {
+      alreadySynced = localStorage.getItem('dd_catalog_sync_version') === CATALOG_SYNC_VERSION;
+    } catch {
+      alreadySynced = false;
+    }
+    if (alreadySynced) {
+      syncedCatalogRef.current = true;
+      return;
+    }
+
+    syncedCatalogRef.current = true;
+    syncNewCatalogProducts({
+      existingProducts: products,
+      existingCategories: categories,
+      user,
+    })
+      .then((created) => {
+        try {
+          localStorage.setItem('dd_catalog_sync_version', CATALOG_SYNC_VERSION);
+        } catch {
+          // Ignore storage restrictions
+        }
+        if (created?.length > 0) {
+          toast.success(`Added ${created.length} new products to inventory`);
+          refreshCatalog();
+        }
+      })
+      .catch(() => {
+        syncedCatalogRef.current = false;
+      });
+  }, [isManagerOrAdmin, catalogLoaded, products, categories, user, refreshCatalog]);
 
   useEffect(() => {
     if (!isManagerOrAdmin || !catalogLoaded || syncedImagesRef.current || products.length === 0) {

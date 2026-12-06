@@ -1,9 +1,9 @@
 {
   "version": "1.0.0",
-  "extractedAt": "2026-11-20T10:55:57.880Z",
-  "sourceImagesCount": 32,
+  "extractedAt": "2026-12-06T17:00:22.328Z",
+  "sourceImagesCount": 34,
   "totalCategories": 11,
-  "totalProducts": 372,
+  "totalProducts": 379,
   "categories": [
     {
       "id": "cat-flour",
@@ -607,6 +607,22 @@
       "imageUrl": "/product-images/by-name/arizona-mushroom-21kg.webp"
     },
     {
+      "id": "prod-scraped-373",
+      "name": "Arizona Mushroom Small 360g",
+      "sku": "CAN-ARIZ-373",
+      "barcode": "2000000103730",
+      "categoryId": "cat-canned",
+      "categoryName": "Canned & Preserved Foods",
+      "purchasePrice": 250,
+      "sellingPrice": 360,
+      "availableQuantity": 24,
+      "minStockLevel": 10,
+      "description": "",
+      "createdAt": "2026-12-06T17:00:22.328Z",
+      "updatedAt": "2026-12-06T17:00:22.328Z",
+      "imageUrl": "/product-images/by-name/arizona-mushroom-small-360g.webp"
+    },
+    {
       "id": "prod-scraped-035",
       "name": "Arizona Sweet Corn 3kg",
       "sku": "CAN-ARIZ-035",
@@ -621,6 +637,22 @@
       "createdAt": "2026-11-20T10:55:57.874Z",
       "updatedAt": "2026-11-20T10:55:57.874Z",
       "imageUrl": "/product-images/by-name/arizona-sweet-corn-3kg.webp"
+    },
+    {
+      "id": "prod-scraped-374",
+      "name": "Arizona Sweet Corn Small 360g",
+      "sku": "CAN-ARIZ-374",
+      "barcode": "2000000103747",
+      "categoryId": "cat-canned",
+      "categoryName": "Canned & Preserved Foods",
+      "purchasePrice": 220,
+      "sellingPrice": 260,
+      "availableQuantity": 24,
+      "minStockLevel": 10,
+      "description": "",
+      "createdAt": "2026-12-06T17:00:22.328Z",
+      "updatedAt": "2026-12-06T17:00:22.328Z",
+      "imageUrl": "/product-images/by-name/arizona-sweet-corn-small-360g.webp"
     },
     {
       "id": "prod-scraped-036",
@@ -2701,6 +2733,54 @@
       "createdAt": "2026-11-20T10:55:57.876Z",
       "updatedAt": "2026-11-20T10:55:57.876Z",
       "imageUrl": "/product-images/by-name/key-vinegar-5-ltr.webp"
+    },
+    {
+      "id": "prod-scraped-375",
+      "name": "Khushk Wala Chili Ketchup 4kg",
+      "sku": "SAU-KHUS-375",
+      "barcode": "2000000103754",
+      "categoryId": "cat-sauces",
+      "categoryName": "Sauces, Mayo & Condiments",
+      "purchasePrice": 1230,
+      "sellingPrice": 1330,
+      "availableQuantity": 12,
+      "minStockLevel": 5,
+      "description": "",
+      "createdAt": "2026-12-06T17:00:22.328Z",
+      "updatedAt": "2026-12-06T17:00:22.328Z",
+      "imageUrl": "/product-images/by-name/khushk-wala-chili-ketchup-4kg.webp"
+    },
+    {
+      "id": "prod-scraped-376",
+      "name": "Khushk Wala Ketchup 1kg",
+      "sku": "SAU-KHUS-376",
+      "barcode": "2000000103761",
+      "categoryId": "cat-sauces",
+      "categoryName": "Sauces, Mayo & Condiments",
+      "purchasePrice": 370,
+      "sellingPrice": 410,
+      "availableQuantity": 50,
+      "minStockLevel": 10,
+      "description": "",
+      "createdAt": "2026-12-06T17:00:22.328Z",
+      "updatedAt": "2026-12-06T17:00:22.328Z",
+      "imageUrl": "/product-images/by-name/khushk-wala-ketchup-1kg.webp"
+    },
+    {
+      "id": "prod-scraped-377",
+      "name": "Khushk Wala Ketchup 4kg",
+      "sku": "SAU-KHUS-377",
+      "barcode": "2000000103778",
+      "categoryId": "cat-sauces",
+      "categoryName": "Sauces, Mayo & Condiments",
+      "purchasePrice": 1230,
+      "sellingPrice": 1330,
+      "availableQuantity": 12,
+      "minStockLevel": 5,
+      "description": "",
+      "createdAt": "2026-12-06T17:00:22.328Z",
+      "updatedAt": "2026-12-06T17:00:22.328Z",
+      "imageUrl": "/product-images/by-name/khushk-wala-ketchup-4kg.webp"
     },
     {
       "id": "prod-scraped-166",
@@ -5693,6 +5773,38 @@
       "createdAt": "2026-11-20T10:55:57.880Z",
       "updatedAt": "2026-11-20T10:55:57.880Z",
       "imageUrl": "/product-images/by-name/wardah-classic-mayonnaise.webp"
+    },
+    {
+      "id": "prod-scraped-378",
+      "name": "Wardah Classic Mayonnaise 4kg",
+      "sku": "SAU-WARD-378",
+      "barcode": "2000000103785",
+      "categoryId": "cat-sauces",
+      "categoryName": "Sauces, Mayo & Condiments",
+      "purchasePrice": 1588,
+      "sellingPrice": 1620,
+      "availableQuantity": 24,
+      "minStockLevel": 5,
+      "description": "",
+      "createdAt": "2026-12-06T17:00:22.328Z",
+      "updatedAt": "2026-12-06T17:00:22.328Z",
+      "imageUrl": "/product-images/by-name/wardah-classic-mayonnaise-4kg.webp"
+    },
+    {
+      "id": "prod-scraped-379",
+      "name": "Wardah Garlic Real Mayonnaise 4kg",
+      "sku": "SAU-WARD-379",
+      "barcode": "2000000103792",
+      "categoryId": "cat-sauces",
+      "categoryName": "Sauces, Mayo & Condiments",
+      "purchasePrice": 2500,
+      "sellingPrice": 2550,
+      "availableQuantity": 20,
+      "minStockLevel": 5,
+      "description": "",
+      "createdAt": "2026-12-06T17:00:22.328Z",
+      "updatedAt": "2026-12-06T17:00:22.328Z",
+      "imageUrl": "/product-images/by-name/wardah-garlic-real-mayonnaise-4kg.webp"
     },
     {
       "id": "prod-scraped-353",

@@ -229,3 +229,105 @@ export async function syncMissingProductImages(products = []) {
   invalidateCachePrefix('products:');
   return applied;
 }
+
+/**
+ * Adds any newly introduced catalog items from `scrapedCatalog.json` into Firestore
+ * while strictly skipping products that already exist by barcode, SKU, or exact name.
+ */
+export async function syncNewCatalogProducts({
+  existingProducts = [],
+  existingCategories = [],
+  user = null,
+} = {}) {
+  const categoryByName = new Map();
+  for (const c of existingCategories) {
+    if (c.name) categoryByName.set(c.name.trim().toLowerCase(), c);
+  }
+
+  const productByBarcode = new Set();
+  const productBySku = new Set();
+  const productByName = new Set();
+  for (const p of existingProducts) {
+    if (p.barcode) productByBarcode.add(p.barcode.trim());
+    if (p.sku) productBySku.add(p.sku.trim().toUpperCase());
+    if (p.name) productByName.add(p.name.trim().toLowerCase());
+  }
+
+  const missingItems = scrapedCatalog.products.filter(
+    (item) =>
+      !productByBarcode.has(item.barcode.trim()) &&
+      !productBySku.has(item.sku.trim().toUpperCase()) &&
+      !productByName.has(item.name.trim().toLowerCase())
+  );
+
+  if (missingItems.length === 0) return [];
+
+  const created = [];
+  const BATCH_SIZE = 200;
+  let batch = writeBatch(db);
+  let ops = 0;
+
+  for (const item of missingItems) {
+    const targetCategory = categoryByName.get(item.categoryName.trim().toLowerCase());
+    const categoryId = targetCategory?.id || item.categoryId;
+    const categoryName = targetCategory?.name || item.categoryName;
+    const prodRef = doc(PRODUCTS_COL());
+    const imageUrl =
+      item.imageUrl ||
+      getExactProductImage(item.name) ||
+      matchProductImageByName({ name: item.name, categoryName });
+
+    const productData = {
+      name: item.name.trim(),
+      sku: item.sku.trim().toUpperCase(),
+      barcode: item.barcode.trim(),
+      categoryId,
+      categoryName,
+      purchasePrice: Number(item.purchasePrice) || 0,
+      sellingPrice: Number(item.sellingPrice) || 0,
+      availableQuantity: Math.max(0, Number(item.availableQuantity) || 0),
+      minStockLevel: Math.max(0, Number(item.minStockLevel) || 5),
+      imageUrl,
+      description: '',
+      createdBy: user?.uid || null,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    batch.set(prodRef, productData);
+    ops++;
+    created.push({ id: prodRef.id, ...productData });
+
+    if (productData.availableQuantity > 0) {
+      const movRef = doc(MOVEMENTS_COL());
+      batch.set(movRef, {
+        productId: prodRef.id,
+        productName: productData.name,
+        sku: productData.sku,
+        transactionType: 'INITIAL_STOCK',
+        quantityChanged: productData.availableQuantity,
+        previousStock: 0,
+        newStock: productData.availableQuantity,
+        referenceInvoice: 'CATALOG_SYNC',
+        notes: 'Added from register catalog update',
+        performedBy: user?.email || user?.uid || 'admin',
+        createdAt: serverTimestamp(),
+      });
+      ops++;
+    }
+
+    if (ops >= BATCH_SIZE) {
+      await batch.commit();
+      batch = writeBatch(db);
+      ops = 0;
+    }
+  }
+
+  if (ops > 0) {
+    await batch.commit();
+  }
+
+  invalidateCachePrefix('products:');
+  invalidateCachePrefix('movements:');
+  return created;
+}
