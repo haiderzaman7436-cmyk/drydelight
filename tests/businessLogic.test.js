@@ -366,5 +366,22 @@ describe('Product Image Resolution & Validation', () => {
         imageUrl: 'javascript:bad',
       })
     ).toBe('/product-images/by-name/adam-cheddar-block.webp');
+
+    // Upgrades stale flour-sack fallback on manual dry-fruit products
+    expect(
+      getProductImage({
+        name: 'Pista Ishaq Gold (250 Grams)',
+        categoryName: 'Atta, Maida & Flours',
+        imageUrl: '/product-images/flour-sack.webp',
+      })
+    ).toBe('/product-images/by-name/pista-ishaq-gold.webp');
+
+    expect(
+      getProductImage({
+        name: 'Pista Magaz (500 gram)',
+        categoryName: 'Dry Fruits',
+        imageUrl: '/product-images/flour-sack.webp',
+      })
+    ).toBe('/product-images/by-name/pista-magaz.webp');
   });
 });

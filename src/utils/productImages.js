@@ -20,9 +20,28 @@ export function toProductImageSlug(name) {
 }
 
 export function getExactProductImage(name) {
-  const slug = toProductImageSlug(name);
+  const rawName = String(name || '').trim();
+  if (!rawName) return null;
+
+  const slug = toProductImageSlug(rawName);
   if (slug && BY_NAME_IMAGE_SLUGS.has(slug)) {
     return `/product-images/by-name/${slug}.webp`;
+  }
+
+  // Try stripping parenthetical units/sizes like "(1 kg )", "(250 Grams)", "(500 gram)"
+  const stripped = rawName
+    .replace(/\([^)]*\)/g, ' ')
+    .replace(/\b\d+(?:\.\d+)?\s*(?:kg|kgs|g|gm|gms|gram|grams|ml|l|ltr|oz|pc|pcs)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const baseSlug = toProductImageSlug(stripped);
+  if (baseSlug) {
+    if (BY_NAME_IMAGE_SLUGS.has(baseSlug)) {
+      return `/product-images/by-name/${baseSlug}.webp`;
+    }
+    if (BY_NAME_IMAGE_SLUGS.has(`${baseSlug}-1kg`)) {
+      return `/product-images/by-name/${baseSlug}-1kg.webp`;
+    }
   }
   return null;
 }
@@ -206,6 +225,94 @@ const PRODUCT_NAME_RULES = [
     ],
   },
   {
+    path: '/product-images/by-name/pista-ishaq-gold.webp',
+    patterns: ['pista ishaq'],
+  },
+  {
+    path: '/product-images/by-name/pista-magaz.webp',
+    patterns: ['pista magaz', 'pistachio kernel'],
+  },
+  {
+    path: '/product-images/by-name/pistachio-a-ismaili-dana-1kg.webp',
+    patterns: ['pista', 'pistachio'],
+  },
+  {
+    path: '/product-images/by-name/almond-american-giri-1kg.webp',
+    patterns: ['badam', 'almond'],
+  },
+  {
+    path: '/product-images/by-name/cashew-indian-w320-1kg.webp',
+    patterns: ['kaju', 'cashew'],
+  },
+  {
+    path: '/product-images/by-name/walnut-chabi-paper-shell-1kg.webp',
+    patterns: ['akhrot', 'walnut'],
+  },
+  {
+    path: '/product-images/by-name/anjeer-figs-a-1kg.webp',
+    patterns: ['anjeer', 'figs', 'dried fig'],
+  },
+  {
+    path: '/product-images/by-name/dates-ajwa-1kg.webp',
+    patterns: ['khajoor', 'dates', 'chohara'],
+  },
+  {
+    path: '/product-images/by-name/khubani-apricot-with-seed-1kg.webp',
+    patterns: ['khubani', 'apricot'],
+  },
+  {
+    path: '/product-images/by-name/chia-seeds-1kg.webp',
+    patterns: ['chia seed'],
+  },
+  {
+    path: '/product-images/by-name/pumpkin-seeds-1kg.webp',
+    patterns: ['pumpkin seed'],
+  },
+  {
+    path: '/product-images/by-name/sunflower-seeds-1kg.webp',
+    patterns: ['sunflower seed'],
+  },
+  {
+    path: '/product-images/by-name/flax-seeds-alsi-1kg.webp',
+    patterns: ['flax seed', 'alsi'],
+  },
+  {
+    path: '/product-images/by-name/char-maghaz-four-melon-seeds-1kg.webp',
+    patterns: ['char maghaz', 'maghaz'],
+  },
+  {
+    path: '/product-images/by-name/peanut-chakwal-1kg.webp',
+    patterns: ['peanut', 'moongphali'],
+  },
+  {
+    path: '/product-images/by-name/hazelnut-1kg.webp',
+    patterns: ['hazelnut'],
+  },
+  {
+    path: '/product-images/by-name/phool-makhana-lotus-seeds-1kg.webp',
+    patterns: ['makhana'],
+  },
+  {
+    path: '/product-images/by-name/roasted-chana-chickpeas-1kg.webp',
+    patterns: ['roasted chana', 'chickpea'],
+  },
+  {
+    path: '/product-images/by-name/gur-peshawari-jaggery-1kg.webp',
+    patterns: ['jaggery', 'peshawari', 'gur '],
+  },
+  {
+    path: '/product-images/by-name/zereshk-barberry-1kg.webp',
+    patterns: ['zereshk', 'barberry'],
+  },
+  {
+    path: '/product-images/by-name/dry-fruit-mix-1kg.webp',
+    patterns: ['dry fruit', 'dry kiwi', 'dry mango'],
+  },
+  {
+    path: '/product-images/by-name/condensed-milk-large.webp',
+    patterns: ['condensed milk'],
+  },
+  {
     path: '/product-images/spice-whole.webp',
     patterns: [
       'black pepper',
@@ -300,13 +407,20 @@ export function isGenericStudioImageUrl(value) {
 export function needsProductImageSync(product) {
   if (!product?.id) return false;
   if (!isValidProductImageUrl(product.imageUrl)) return true;
-  return isGenericStudioImageUrl(product.imageUrl) && Boolean(getExactProductImage(product.name));
+  if (!isGenericStudioImageUrl(product.imageUrl)) return false;
+
+  const exact = getExactProductImage(product.name);
+  if (exact) return true;
+
+  const matched = matchProductImageByName(product);
+  return matched !== DEFAULT_PRODUCT_IMAGE && matched !== product.imageUrl.trim();
 }
 
 /**
  * Resolves the display image URL for any product document:
  * uses custom/by-name `product.imageUrl` when set, upgrades legacy generic
- * studio paths when a per-product `.webp` exists, and falls back cleanly.
+ * studio paths when a per-product `.webp` or better keyword match exists,
+ * and falls back cleanly.
  */
 export function getProductImage(product) {
   const rawUrl = isValidProductImageUrl(product?.imageUrl) ? product.imageUrl.trim() : '';
@@ -314,17 +428,21 @@ export function getProductImage(product) {
   if (rawUrl && !isGenericStudioImageUrl(rawUrl)) {
     return rawUrl;
   }
-  // 2. Exact per-product real WebP by slug of the product name
+  // 2. Exact or base-name per-product real WebP by slug of the product name
   const exact = getExactProductImage(product?.name);
   if (exact) {
     return exact;
   }
-  // 3. Existing generic studio URL if valid
+  // 3. Re-evaluate keyword/category match so stale fallback paths (like flour-sack.webp) upgrade
+  const matched = matchProductImageByName(product);
+  if (matched !== DEFAULT_PRODUCT_IMAGE) {
+    return matched;
+  }
+  // 4. Existing generic studio URL if valid
   if (rawUrl) {
     return rawUrl;
   }
-  // 4. Fall back to name/category keyword matching → generic .webp
-  return matchProductImageByName(product);
+  return DEFAULT_PRODUCT_IMAGE;
 }
 
 /**

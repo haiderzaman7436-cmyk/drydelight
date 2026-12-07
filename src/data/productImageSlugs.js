@@ -338,6 +338,8 @@ export const BY_NAME_IMAGE_SLUGS = new Set([
   "phool-makhana-lotus-seeds-1kg",
   "picha-coating-breading-mix",
   "pika-tissue-roll-pack",
+  "pista-ishaq-gold",
+  "pista-magaz",
   "pistachio-a-ismaili-dana-1kg",
   "pistachio-kernel-maghaz-1kg",
   "pistachio-normal-1kg",
