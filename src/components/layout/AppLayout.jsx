@@ -12,7 +12,7 @@ import {
 } from '../../services/catalogImportService';
 import { needsProductImageSync } from '../../utils/productImages';
 
-const CATALOG_SYNC_VERSION = '379';
+const CATALOG_SYNC_VERSION = '521';
 
 export default function AppLayout() {
   const [mobileOpen, setMobileOpen] = useState(false);

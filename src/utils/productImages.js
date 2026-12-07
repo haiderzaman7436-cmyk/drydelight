@@ -245,6 +245,7 @@ const CATEGORY_FALLBACK_RULES = [
   { path: '/product-images/frozen-kabab-patty.webp', patterns: ['frozen', 'meat'] },
   { path: '/product-images/cleaning-supplies.webp', patterns: ['cleaning', 'hygiene', 'suppl'] },
   { path: '/product-images/bakery-buns.webp', patterns: ['bakery', 'bun', 'bread'] },
+  { path: '/product-images/spice-whole.webp', patterns: ['dry fruit', 'nuts', 'seeds'] },
 ];
 
 export function isValidProductImageUrl(value) {

@@ -244,6 +244,28 @@ export async function syncNewCatalogProducts({
     if (c.name) categoryByName.set(c.name.trim().toLowerCase(), c);
   }
 
+  // Create any newly added catalog categories (e.g. Dry Fruits, Nuts & Seeds)
+  const missingCategories = scrapedCatalog.categories.filter(
+    (cat) => !categoryByName.has(cat.name.trim().toLowerCase())
+  );
+  if (missingCategories.length > 0) {
+    const catBatch = writeBatch(db);
+    for (const cat of missingCategories) {
+      const catRef = doc(CATEGORIES_COL());
+      const catData = {
+        name: cat.name.trim(),
+        description: cat.description || '',
+        createdBy: user?.uid || null,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+      catBatch.set(catRef, catData);
+      categoryByName.set(cat.name.trim().toLowerCase(), { id: catRef.id, ...catData });
+    }
+    await catBatch.commit();
+    invalidateCachePrefix('categories:');
+  }
+
   const productByBarcode = new Set();
   const productBySku = new Set();
   const productByName = new Set();

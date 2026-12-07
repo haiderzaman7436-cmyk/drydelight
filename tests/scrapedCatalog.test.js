@@ -6,8 +6,8 @@ import { isValidEan13, calculateEan13CheckDigit } from '../src/utils/barcode';
 import { getProductImage, isValidProductImageUrl, PRODUCT_IMAGE_LIBRARY } from '../src/utils/productImages';
 
 describe('Scraped Inventory & Product Catalog Verification', () => {
-  it('contains the scraped catalog with 11 categories and all transcribed products', () => {
-    expect(scrapedCatalog.categories.length).toBe(11);
+  it('contains the scraped catalog with 12 categories and all transcribed products', () => {
+    expect(scrapedCatalog.categories.length).toBe(12);
     expect(scrapedCatalog.products.length).toBeGreaterThanOrEqual(100);
     expect(scrapedCatalog.totalProducts).toBe(scrapedCatalog.products.length);
   });
